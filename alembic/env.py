@@ -6,6 +6,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from app.core.database import Base
 from app.core.config import settings
 from app.models.user import User
+from app.models.ticket import Ticket  # noqa
 
 from logging.config import fileConfig
 
