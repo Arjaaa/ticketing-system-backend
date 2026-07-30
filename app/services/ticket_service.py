@@ -66,3 +66,50 @@ def change_ticket_status(
     )
 
     return ticket
+
+def assign_ticket(db: Session, ticket: Ticket, pic_id: int, changed_by: int) -> Ticket:
+    if ticket.status == StatusEnum.DONE:
+        raise HTTPException(status_code=400, detail="Ticket berstatus DONE tidak dapat diubah lagi")
+
+    old_pic_id = ticket.pic_id
+    ticket.pic_id = pic_id
+
+    if ticket.status == StatusEnum.OPEN:
+        ticket.status = StatusEnum.ASSIGNED
+
+    db.commit()
+    db.refresh(ticket)
+
+    record_history(
+        db,
+        ticket_id=ticket.id,
+        field_changed="pic_id",
+        old_value=str(old_pic_id) if old_pic_id else None,
+        new_value=str(pic_id),
+        changed_by=changed_by,
+    )
+
+    return ticket
+
+
+def change_priority(
+    db: Session, ticket: Ticket, new_priority, changed_by: int
+) -> Ticket:
+    if ticket.status == StatusEnum.DONE:
+        raise HTTPException(status_code=400, detail="Ticket berstatus DONE tidak dapat diubah lagi")
+
+    old_priority = ticket.priority
+    ticket.priority = new_priority
+    db.commit()
+    db.refresh(ticket)
+
+    record_history(
+        db,
+        ticket_id=ticket.id,
+        field_changed="priority",
+        old_value=old_priority.value,
+        new_value=new_priority.value,
+        changed_by=changed_by,
+    )
+
+    return ticket

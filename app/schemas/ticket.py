@@ -40,3 +40,10 @@ class TicketResponse(BaseModel):
 
 class TicketStatusUpdate(BaseModel):
     status: StatusEnum
+
+class TicketAssign(BaseModel):
+    pic_id: int
+
+
+class TicketPriorityChange(BaseModel):
+    priority: PriorityEnum

@@ -2,10 +2,17 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import get_current_user
-from app.models.user import User
-from app.schemas.ticket import TicketCreate, TicketUpdate, TicketResponse, TicketStatusUpdate
-from app.services.ticket_service import change_ticket_status
+from app.core.deps import get_current_user, require_role
+from app.models.user import User, RoleEnum
+from app.schemas.ticket import (
+    TicketCreate,
+    TicketUpdate,
+    TicketResponse,
+    TicketStatusUpdate,
+    TicketAssign,
+    TicketPriorityChange,
+)
+from app.services.ticket_service import change_ticket_status, assign_ticket, change_priority
 from app.crud.ticket import create_ticket, get_ticket_by_id, get_tickets, update_ticket
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
@@ -84,3 +91,30 @@ def update_ticket_status(
     return change_ticket_status(
         db, ticket, status_update.status, changed_by=current_user.id
     )
+
+@router.patch("/{ticket_id}/assign", response_model=TicketResponse)
+def assign_ticket_pic(
+    ticket_id: int,
+    assign_data: TicketAssign,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role([RoleEnum.PM_IT])),
+):
+    ticket = get_ticket_by_id(db, ticket_id)
+    if not ticket:
+        raise HTTPException(status_code=404, detail="Ticket tidak ditemukan")
+
+    return assign_ticket(db, ticket, assign_data.pic_id, changed_by=current_user.id)
+
+
+@router.patch("/{ticket_id}/priority", response_model=TicketResponse)
+def update_ticket_priority(
+    ticket_id: int,
+    priority_data: TicketPriorityChange,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role([RoleEnum.PM_IT])),
+):
+    ticket = get_ticket_by_id(db, ticket_id)
+    if not ticket:
+        raise HTTPException(status_code=404, detail="Ticket tidak ditemukan")
+
+    return change_priority(db, ticket, priority_data.priority, changed_by=current_user.id)
