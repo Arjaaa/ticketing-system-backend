@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.models.user import User
-from app.schemas.ticket import TicketCreate, TicketUpdate, TicketResponse
+from app.schemas.ticket import TicketCreate, TicketUpdate, TicketResponse, TicketStatusUpdate
+from app.services.ticket_service import change_ticket_status
 from app.crud.ticket import create_ticket, get_ticket_by_id, get_tickets, update_ticket
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
@@ -68,3 +69,18 @@ def edit_ticket(
         raise HTTPException(status_code=400, detail="Ticket berstatus DONE tidak dapat diedit")
 
     return update_ticket(db, ticket, ticket_update)
+
+@router.patch("/{ticket_id}/status", response_model=TicketResponse)
+def update_ticket_status(
+    ticket_id: int,
+    status_update: TicketStatusUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    ticket = get_ticket_by_id(db, ticket_id)
+    if not ticket:
+        raise HTTPException(status_code=404, detail="Ticket tidak ditemukan")
+
+    return change_ticket_status(
+        db, ticket, status_update.status, changed_by=current_user.id
+    )

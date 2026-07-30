@@ -1,5 +1,6 @@
 from datetime import datetime
 from pydantic import BaseModel
+from app.models.ticket import StatusEnum
 
 from app.models.ticket import TicketTypeEnum, PriorityEnum, StatusEnum
 
@@ -36,3 +37,6 @@ class TicketResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class TicketStatusUpdate(BaseModel):
+    status: StatusEnum
