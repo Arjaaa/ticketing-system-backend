@@ -31,6 +31,13 @@ def create_new_ticket(
 def read_tickets(
     skip: int = 0,
     limit: int = 10,
+    search: str | None = None,
+    status: str | None = None,
+    priority: str | None = None,
+    type: str | None = None,
+    pic_id: int | None = None,
+    sort_by: str = "created_at",
+    sort_order: str = "desc",
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -40,6 +47,13 @@ def read_tickets(
         current_user_role=current_user.role.value,
         skip=skip,
         limit=limit,
+        search=search,
+        status=status,
+        priority=priority,
+        type=type,
+        pic_id=pic_id,
+        sort_by=sort_by,
+        sort_order=sort_order,
     )
 
 

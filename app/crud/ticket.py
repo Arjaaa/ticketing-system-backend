@@ -1,10 +1,11 @@
 from datetime import datetime
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.models.ticket import Ticket
 from app.schemas.ticket import TicketCreate, TicketUpdate
+from app.models.user import User
 
 
 def generate_ticket_number(db: Session) -> str:
@@ -45,6 +46,13 @@ def get_tickets(
     current_user_role: str,
     skip: int = 0,
     limit: int = 10,
+    search: str | None = None,
+    status: str | None = None,
+    priority: str | None = None,
+    type: str | None = None,
+    pic_id: int | None = None,
+    sort_by: str = "created_at",
+    sort_order: str = "desc",
 ):
     query = db.query(Ticket).filter(Ticket.is_deleted == False)
 
@@ -52,7 +60,37 @@ def get_tickets(
         query = query.filter(Ticket.reporter_id == current_user_id)
     elif current_user_role == "STAFF_IT":
         query = query.filter(Ticket.pic_id == current_user_id)
-    # PM_IT tidak difilter, bisa lihat semua ticket
+
+    if search:
+        search_pattern = f"%{search}%"
+        query = query.join(User, Ticket.reporter_id == User.id).filter(
+            or_(
+                Ticket.ticket_number.ilike(search_pattern),
+                Ticket.title.ilike(search_pattern),
+                User.name.ilike(search_pattern),
+            )
+        )
+
+    if status:
+        query = query.filter(Ticket.status == status)
+    if priority:
+        query = query.filter(Ticket.priority == priority)
+    if type:
+        query = query.filter(Ticket.type == type)
+    if pic_id:
+        query = query.filter(Ticket.pic_id == pic_id)
+
+    sort_column_map = {
+        "created_at": Ticket.created_at,
+        "updated_at": Ticket.updated_at,
+        "priority": Ticket.priority,
+        "status": Ticket.status,
+    }
+    sort_column = sort_column_map.get(sort_by, Ticket.created_at)
+    if sort_order == "asc":
+        query = query.order_by(sort_column.asc())
+    else:
+        query = query.order_by(sort_column.desc())
 
     return query.offset(skip).limit(limit).all()
 
