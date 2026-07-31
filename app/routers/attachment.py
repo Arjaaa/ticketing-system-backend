@@ -63,6 +63,8 @@ def upload_attachment(
 @router.get("/tickets/{ticket_id}/attachments", response_model=list[AttachmentResponse])
 def list_attachments(
     ticket_id: int,
+    skip: int = 0,
+    limit: int = 20,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -70,7 +72,7 @@ def list_attachments(
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket tidak ditemukan")
 
-    return get_attachments_by_ticket(db, ticket_id)
+    return get_attachments_by_ticket(db, ticket_id, skip=skip, limit=limit)
 
 
 @router.get("/attachments/{attachment_id}/download")

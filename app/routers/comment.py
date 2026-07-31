@@ -13,6 +13,7 @@ from app.crud.comment import (
     soft_delete_comment,
 )
 from app.crud.ticket import get_ticket_by_id
+from app.services.activity_service import log_activity
 
 router = APIRouter(tags=["comments"])
 
@@ -34,6 +35,8 @@ def add_comment(
 @router.get("/tickets/{ticket_id}/comments", response_model=list[CommentResponse])
 def list_comments(
     ticket_id: int,
+    skip: int = 0,
+    limit: int = 20,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -41,7 +44,7 @@ def list_comments(
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket tidak ditemukan")
 
-    return get_comments_by_ticket(db, ticket_id)
+    return get_comments_by_ticket(db, ticket_id, skip=skip, limit=limit)
 
 
 @router.patch("/comments/{comment_id}", response_model=CommentResponse)
@@ -75,4 +78,8 @@ def delete_comment(
         raise HTTPException(status_code=403, detail="Kamu hanya bisa menghapus komentar sendiri")
 
     soft_delete_comment(db, comment)
+    log_activity(
+        db, user_id=current_user.id, action="DELETE_COMMENT",
+        description=f"Menghapus komentar id {comment_id}"
+    )
     return None

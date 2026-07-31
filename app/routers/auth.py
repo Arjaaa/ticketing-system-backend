@@ -35,6 +35,13 @@ def login(credentials: LoginRequest, db: Session = Depends(get_db)):
 
     return Token(access_token=access_token)
 
+@router.post("/logout")
+def logout(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    log_activity(db, user_id=current_user.id, action="LOGOUT", description=f"{current_user.email} logout")
+    return {"message": "Logout berhasil"}
 
 @router.get("/me", response_model=UserResponse)
 def read_current_user(current_user: User = Depends(get_current_user)):

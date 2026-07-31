@@ -30,6 +30,14 @@ def create_new_ticket(
         db, user_id=current_user.id, action="CREATE_TICKET",
         description=f"Membuat ticket {new_ticket.ticket_number}"
     )
+
+    pm_users = db.query(User).filter(User.role == RoleEnum.PM_IT).all()
+    for pm in pm_users:
+        create_notification(
+            db, user_id=pm.id,
+            message=f"Ticket baru {new_ticket.ticket_number} telah dibuat oleh {current_user.name}"
+        )
+
     return new_ticket
 
 
@@ -102,7 +110,7 @@ def update_ticket_status(
     ticket_id: int,
     status_update: TicketStatusUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role([RoleEnum.PM_IT, RoleEnum.STAFF_IT])),
 ):
     ticket = get_ticket_by_id(db, ticket_id)
     if not ticket:

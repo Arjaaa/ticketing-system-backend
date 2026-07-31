@@ -22,10 +22,10 @@ def get_comment_by_id(db: Session, comment_id: int) -> Comment | None:
     ).first()
 
 
-def get_comments_by_ticket(db: Session, ticket_id: int):
+def get_comments_by_ticket(db: Session, ticket_id: int, skip: int = 0, limit: int = 20):
     return db.query(Comment).filter(
         Comment.ticket_id == ticket_id, Comment.is_deleted == False
-    ).all()
+    ).offset(skip).limit(limit).all()
 
 
 def update_comment(db: Session, db_comment: Comment, new_content: str) -> Comment:
