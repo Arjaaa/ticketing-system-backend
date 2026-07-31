@@ -8,6 +8,7 @@ from app.schemas.user import UserCreate, UserResponse
 from app.schemas.auth import LoginRequest, Token
 from app.crud.user import get_user_by_email, create_user
 from app.models.user import User
+from app.services.activity_service import log_activity
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -29,6 +30,9 @@ def login(credentials: LoginRequest, db: Session = Depends(get_db)):
     access_token = create_access_token(
         data={"user_id": user.id, "role": user.role.value}
     )
+
+    log_activity(db, user_id=user.id, action="LOGIN", description=f"{user.email} berhasil login")
+
     return Token(access_token=access_token)
 
 

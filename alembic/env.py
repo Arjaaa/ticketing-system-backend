@@ -10,6 +10,8 @@ from app.models.ticket import Ticket  # noqa
 from app.models.ticket_history import TicketHistory  # noqa
 from app.models.comment import Comment  # noqa
 from app.models.attachment import Attachment  # noqa
+from app.models.activity_log import ActivityLog  # noqa
+from app.models.notification import Notification  # noqa
 
 from logging.config import fileConfig
 

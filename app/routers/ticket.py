@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_role
+from app.services.activity_service import log_activity, create_notification
 from app.models.user import User, RoleEnum
 from app.schemas.ticket import (
     TicketCreate,
@@ -24,7 +25,12 @@ def create_new_ticket(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return create_ticket(db, ticket, reporter_id=current_user.id)
+    new_ticket = create_ticket(db, ticket, reporter_id=current_user.id)
+    log_activity(
+        db, user_id=current_user.id, action="CREATE_TICKET",
+        description=f"Membuat ticket {new_ticket.ticket_number}"
+    )
+    return new_ticket
 
 
 @router.get("", response_model=list[TicketResponse])
@@ -102,9 +108,20 @@ def update_ticket_status(
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket tidak ditemukan")
 
-    return change_ticket_status(
+    updated_ticket = change_ticket_status(
         db, ticket, status_update.status, changed_by=current_user.id
     )
+
+    log_activity(
+        db, user_id=current_user.id, action="CHANGE_STATUS",
+        description=f"Mengubah status {ticket.ticket_number} menjadi {status_update.status.value}"
+    )
+    create_notification(
+        db, user_id=ticket.reporter_id,
+        message=f"Status ticket {ticket.ticket_number} berubah menjadi {status_update.status.value}"
+    )
+
+    return updated_ticket
 
 @router.patch("/{ticket_id}/assign", response_model=TicketResponse)
 def assign_ticket_pic(
@@ -117,7 +134,18 @@ def assign_ticket_pic(
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket tidak ditemukan")
 
-    return assign_ticket(db, ticket, assign_data.pic_id, changed_by=current_user.id)
+    updated_ticket = assign_ticket(db, ticket, assign_data.pic_id, changed_by=current_user.id)
+
+    log_activity(
+        db, user_id=current_user.id, action="ASSIGN_TICKET",
+        description=f"Meng-assign ticket {ticket.ticket_number} ke user {assign_data.pic_id}"
+    )
+    create_notification(
+        db, user_id=assign_data.pic_id,
+        message=f"Kamu ditugaskan menangani ticket {ticket.ticket_number}"
+    )
+
+    return updated_ticket
 
 
 @router.patch("/{ticket_id}/priority", response_model=TicketResponse)
