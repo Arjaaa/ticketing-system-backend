@@ -8,6 +8,7 @@ from app.core.config import settings
 from app.models.user import User
 from app.models.ticket import Ticket  # noqa
 from app.models.ticket_history import TicketHistory  # noqa
+from app.models.comment import Comment  # noqa
 
 from logging.config import fileConfig
 
