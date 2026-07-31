@@ -9,6 +9,7 @@ from app.models.user import User
 from app.models.ticket import Ticket  # noqa
 from app.models.ticket_history import TicketHistory  # noqa
 from app.models.comment import Comment  # noqa
+from app.models.attachment import Attachment  # noqa
 
 from logging.config import fileConfig
 
