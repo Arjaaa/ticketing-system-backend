@@ -100,6 +100,9 @@ def edit_ticket(
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket tidak ditemukan")
 
+    if current_user.role.value == "USER" and ticket.reporter_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Kamu hanya bisa mengedit ticket milik sendiri")
+
     if ticket.status.value == "DONE":
         raise HTTPException(status_code=400, detail="Ticket berstatus DONE tidak dapat diedit")
 

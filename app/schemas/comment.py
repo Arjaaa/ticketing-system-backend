@@ -16,7 +16,7 @@ class CommentResponse(BaseModel):
     author_id: int
     content: str
     is_deleted: bool
-    created_at: datetime
+    timestamp: datetime
     updated_at: datetime | None
 
     class Config:
