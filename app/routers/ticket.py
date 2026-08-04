@@ -23,7 +23,7 @@ router = APIRouter(prefix="/tickets", tags=["tickets"])
 def create_new_ticket(
     ticket: TicketCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role([RoleEnum.USER])),
 ):
     new_ticket = create_ticket(db, ticket, reporter_id=current_user.id)
     log_activity(
